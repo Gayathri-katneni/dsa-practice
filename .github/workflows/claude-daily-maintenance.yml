@@ -105,10 +105,12 @@ jobs:
             2. Inspect the repository structure and existing solutions.
             3. Inspect all open pull requests and their changed files.
             4. Identify two older numbered problem folders that do not
-               already contain a README.md on main or in an open PR.
-            5. Read the existing solution files carefully.
+               already contain a README.md.
+            5. Avoid problems already covered by existing open PRs.
+            6. Read the existing solution files carefully.
 
             README CONTENT:
+
             Each README must include:
             - Problem description
             - Explanation of the approach
@@ -118,9 +120,9 @@ jobs:
             - Space complexity
 
             STRICT RULES:
+
             - Choose two different existing problems.
             - Never duplicate an existing README.
-            - Avoid problems already covered by open PRs.
             - Base explanations on the actual existing solutions.
             - Do not invent problem requirements or examples.
             - Do not modify original solution files.
@@ -132,44 +134,55 @@ jobs:
             - Clearly identify all work as AI-authored.
 
             TESTING:
+
             - Check both README files for accuracy.
-            - Verify examples against the existing solutions.
             - Inspect the final diff.
             - Confirm exactly two README files were added.
-            - Confirm no original solution files were modified.
             - Do not create empty or artificial changes.
+            - Confirm no unrelated files were modified.
 
             PUBLISHING:
-            - Create a separate branch from the latest main.
-            - Commit only the two meaningful README files.
-            - Push the branch to origin.
-            - If both README files are valid, use GitHub CLI
-              (gh pr create) to open one pull request against main.
-            - Include a clear title, description and verification details.
-            - Capture the exact URL of the newly created PR.
-            - If no valid work is possible, do not create a branch or PR.
-            - Never modify main directly.
-            - Never impersonate the repository owner.
 
-            AUTOMATIC MERGING:
-            - Request auto-merge only for the newly created PR.
-            - Use the exact URL captured after creating that PR.
-            - Run:
+            1. Create a separate branch from the latest main.
+            2. Commit only the two meaningful README files.
+            3. Push the branch to origin.
+            4. Create exactly one pull request against main using
+               GitHub CLI.
+            5. Capture the URL of the newly created PR in PR_URL.
+            6. Include a clear title, description and verification details.
+            7. If no valid work is possible, do not create a branch or PR.
+            8. Never modify main directly.
+            9. Never impersonate the repository owner.
+
+            AUTO-MERGE RULES:
+
+            - NEVER merge or enable auto-merge for existing PRs.
+            - Only request auto-merge for the new PR created in this run.
+            - After successfully creating the new PR, execute:
+
               gh pr merge "$PR_URL" --auto --squash
-            - Do not merge any other PR.
-            - Do not bypass required checks, reviews or branch protection.
-            - If GitHub cannot enable auto-merge, report the exact reason.
-            - Do not claim the PR is merged until GitHub confirms it.
-            - Never use a direct merge command without --auto.
+
+            - Do not use --admin.
+            - Do not bypass branch protection or required reviews.
+            - Do not force merge a PR.
+            - If auto-merge is rejected, leave the PR open and report
+              the exact error.
+            - If GitHub accepts the request, verify the PR using:
+
+              gh pr view "$PR_URL" --json url,state,mergedAt,autoMergeRequest,mergeStateStatus
+
+            - Report whether auto-merge was accepted, whether the PR
+              is waiting for requirements, or whether it merged immediately.
 
             FINAL REPORT:
-            - Report whether practice was detected.
-            - List the two README files created.
-            - Report testing results.
-            - Provide the new PR URL.
-            - Report whether auto-merge was successfully enabled.
-            - Report whether GitHub has actually merged the PR.
+
+            Report:
+            - The two README files created.
+            - The new PR URL.
+            - Whether GitHub accepted the auto-merge request.
+            - Whether the PR is still waiting or has merged.
+            - Any errors encountered.
 
           claude_args: |
             --max-turns 20
-            --append-system-prompt "Work only within this repository. Never claim AI-authored commits are the user's personal contributions. Never merge unrelated pull requests or bypass repository protections."
+            --append-system-prompt "Work only within this repository. Never claim AI-authored commits are the user's personal contributions. Never merge existing pull requests."
